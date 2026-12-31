@@ -20,10 +20,13 @@ Changes from the source blob, all of them structural:
 
 The sensor, odometry, magnetic and filter equations are unchanged.
 """
+
 from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
+
 import numpy as np
+
 
 @dataclass
 class DemoConfig:
@@ -51,14 +54,14 @@ class DemoConfig:
     gps_residual_threshold_m: float = 100.0
     spoof_confirm_steps: int = 3
 
-def make_magnetic_map(cfg: DemoConfig) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+
+def make_magnetic_map(cfg: DemoConfig) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Create a synthetic magnetic anomaly map B(x,y) in nanoTesla.
 
     The map is a smooth background plus localized positive/negative anomalies.
     This represents a simplified 2D magnetic anomaly field.
     """
-    rng = np.random.default_rng(cfg.seed)
     xs = np.linspace(0.0, cfg.map_size_m, cfg.grid_n)
     ys = np.linspace(0.0, cfg.map_size_m, cfg.grid_n)
     X, Y = np.meshgrid(xs, ys)
@@ -78,13 +81,14 @@ def make_magnetic_map(cfg: DemoConfig) -> Tuple[np.ndarray, np.ndarray, np.ndarr
     ]
 
     for cx, cy, amp, sx, sy in anomalies:
-        B += amp * np.exp(-(((X - cx) ** 2) / (2 * sx ** 2) + ((Y - cy) ** 2) / (2 * sy ** 2)))
+        B += amp * np.exp(-(((X - cx) ** 2) / (2 * sx**2) + ((Y - cy) ** 2) / (2 * sy**2)))
 
     # Add a small smooth-ish texture.
     B += 7.0 * np.sin(X / 1100.0) * np.cos(Y / 1500.0)
     B += 3.0 * np.sin((X + Y) / 900.0)
 
     return xs, ys, B
+
 
 def bilinear_interpolate(xs: np.ndarray, ys: np.ndarray, Z: np.ndarray, points: np.ndarray) -> np.ndarray:
     """
@@ -110,12 +114,8 @@ def bilinear_interpolate(xs: np.ndarray, ys: np.ndarray, Z: np.ndarray, points: 
     wx = (x - x0) / np.maximum(x1 - x0, 1e-9)
     wy = (y - y0) / np.maximum(y1 - y0, 1e-9)
 
-    return (
-        (1 - wx) * (1 - wy) * z00
-        + wx * (1 - wy) * z10
-        + (1 - wx) * wy * z01
-        + wx * wy * z11
-    )
+    return (1 - wx) * (1 - wy) * z00 + wx * (1 - wy) * z10 + (1 - wx) * wy * z01 + wx * wy * z11
+
 
 def simulate_sensors(
     cfg: DemoConfig,
@@ -124,8 +124,8 @@ def simulate_sensors(
     Bmap: np.ndarray,
     mag_noise_nt: float,
     trajectory: np.ndarray,
-    rng: Optional[np.random.Generator] = None,
-) -> Dict[str, np.ndarray]:
+    rng: np.random.Generator | None = None,
+) -> dict[str, np.ndarray]:
     """
     Simulate ground truth, GNSS, dead reckoning, odometry, and magnetic measurement.
 
@@ -185,6 +185,7 @@ def simulate_sensors(
         "spoof_start": np.array([spoof_start]),
     }
 
+
 def systematic_resample(weights: np.ndarray, rng: np.random.Generator) -> np.ndarray:
     n = len(weights)
     positions = (rng.random() + np.arange(n)) / n
@@ -200,16 +201,17 @@ def systematic_resample(weights: np.ndarray, rng: np.random.Generator) -> np.nda
             j += 1
     return indexes
 
+
 def run_particle_filter(
     cfg: DemoConfig,
     xs: np.ndarray,
     ys: np.ndarray,
     Bmap: np.ndarray,
-    data: Dict[str, np.ndarray],
+    data: dict[str, np.ndarray],
     mag_sigma: float,
     gnss_cutoff: int | None = None,
-    rng: Optional[np.random.Generator] = None,
-) -> Dict[str, np.ndarray]:
+    rng: np.random.Generator | None = None,
+) -> dict[str, np.ndarray]:
     """
     Particle-filter localization.
 
@@ -293,10 +295,10 @@ def run_particle_filter(
         # Estimate and uncertainty.
         estimates[k] = np.average(particles, weights=weights, axis=0)
         diffs = particles - estimates[k]
-        uncertainty[k] = float(np.sqrt(np.average(np.sum(diffs ** 2, axis=1), weights=weights)))
+        uncertainty[k] = float(np.sqrt(np.average(np.sum(diffs**2, axis=1), weights=weights)))
 
         # Resample when effective sample size is low.
-        ess = 1.0 / np.sum(weights ** 2)
+        ess = 1.0 / np.sum(weights**2)
         if ess < 0.55 * N:
             idx = systematic_resample(weights, rng)
             particles = particles[idx]

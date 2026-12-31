@@ -29,10 +29,11 @@ objective, not a choice made here. The D-optimal objective is therefore the
 determinant of the POSTERIOR information matrix, det(J_prior + J_route), not
 det(J_route). See PROTOCOL.md.
 """
+
 from __future__ import annotations
 
 import itertools
-from typing import Iterator, Tuple
+from collections.abc import Iterator
 
 import numpy as np
 
@@ -43,9 +44,9 @@ END_ROW = 1
 MAX_ROW_JUMP = 1
 
 PRIOR_SIGMA_M = 200.0
-PRIOR_INFORMATION = np.eye(2) / PRIOR_SIGMA_M ** 2
+PRIOR_INFORMATION = np.eye(2) / PRIOR_SIGMA_M**2
 
-Route = Tuple[int, ...]
+Route = tuple[int, ...]
 
 
 class ReferenceProblem:
@@ -69,7 +70,7 @@ class ReferenceProblem:
         movement per column step. Yields 577 routes for a 3x9 lattice."""
         interior = COLUMNS - 2
         for middle in itertools.product(range(ROWS), repeat=interior):
-            route = (START_ROW,) + middle + (END_ROW,)
+            route = (START_ROW, *middle, END_ROW)
             if np.max(np.abs(np.diff(route))) <= MAX_ROW_JUMP:
                 yield route
 
@@ -87,7 +88,7 @@ class ReferenceProblem:
             bits[row, column] = 1
         return "".join(str(b) for b in bits.ravel())
 
-    def information_qubo_terms(self) -> Tuple[np.ndarray, np.ndarray, float]:
+    def information_qubo_terms(self) -> tuple[np.ndarray, np.ndarray, float]:
         """Exact quadratic encoding of det(route_fisher) in the one-hot variables.
 
         With J = P + sum_i x_i F_i and a = F[0,0], b = F[1,1], c = F[0,1]:
