@@ -161,7 +161,11 @@ python scripts/benchmark.py                                       # statistical 
 pytest                                                            # 120 tests, ~4 s
 ```
 
-Outputs land in `results/`: `benchmark.csv`, `benchmark_sweep.csv`, `magnetic_map.png`,
+For a regular installation, run `python -m pip install .` from the repository root.
+Then run `qmagopt-demo --quick` from any directory. The installed command writes to
+`./results/` in the current directory by default. Use `--out PATH` to choose another location.
+
+When running the scripts above, outputs land in `results/`: `benchmark.csv`, `benchmark_sweep.csv`, `magnetic_map.png`,
 `routes.png`, `feasibility_vs_depth.png`, `quality_vs_depth.png`,
 `surrogate_fidelity.png`. `notebooks/q_magopt_demo.ipynb` is a guided walkthrough of the
 same material.
@@ -221,6 +225,7 @@ XY-QAOA, one-hot preserving (p=2)     1-2-1-2-1      6.360   0.322      8.3    1
 ```text
 q-magopt-demo/
 ├── qmagopt/
+│   ├── cli.py           # installed qmagopt-demo command
 │   ├── maps.py          # anomaly map, sensor model, Fisher information, CRLB
 │   ├── problem.py       # constraints, objectives, QUBO / Ising encodings
 │   ├── classical.py     # brute force, DP, greedy, simulated annealing
