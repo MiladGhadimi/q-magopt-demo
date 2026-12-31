@@ -46,6 +46,12 @@ jobs:
           python scripts/run_demo.py --quick --information-objective d_optimal
           python scripts/benchmark.py --quick
 
+      - name: Check the installed command outside the source tree
+        run: |
+          python -m pip install --no-deps --force-reinstall .
+          cd "$RUNNER_TEMP"
+          qmagopt-demo --help
+
       - name: Upload generated figures
         if: matrix.python-version == '3.11'
         uses: actions/upload-artifact@v4

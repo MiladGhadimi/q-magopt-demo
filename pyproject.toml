@@ -36,7 +36,7 @@ dev = ["pytest>=7", "pytest-cov>=4", "ruff>=0.6", "mypy>=1.8"]
 Repository = "https://github.com/miladghadimi/q-magopt-demo"
 
 [project.scripts]
-qmagopt-demo = "scripts.run_demo:main"
+qmagopt-demo = "qmagopt.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["qmagopt*"]
